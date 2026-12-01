@@ -88,7 +88,7 @@ public static class MarkdownResultWriterMessageHandlerTests
 	public static async ValueTask TestFailed()
 	{
 		var assemblyStarting = TestData.TestAssemblyStarting();
-		var testStarting = TestData.TestStarting(testDisplayName: "Test \r Display \n Name \0");
+		var testStarting = TestData.TestStarting(testDisplayName: "Test \r Display \n Name \0 \"hello\" C:\\temp");
 		var testFailed = TestData.TestFailed(executionTime: 123.456m, messages: ["Multi\r\nLine\r\nMessage \0"]);
 		var testFinished = TestData.TestFinished();
 		var assemblyFinished = TestData.TestAssemblyFinished(executionTime: 123.456m, testsFailed: 1, testsNotRun: 0, testsSkipped: 0, testsTotal: 1);
@@ -111,7 +111,7 @@ public static class MarkdownResultWriterMessageHandlerTests
 
 			#### Failed ❌
 
-			* Test \r Display \n Name \0 ⌚ {{123.456}}s
+			* Test \r Display \n Name \0 "hello" C:\temp ⌚ {{123.456}}s
 				_Exception:_
 				```
 				System.DivideByZeroException : Multi

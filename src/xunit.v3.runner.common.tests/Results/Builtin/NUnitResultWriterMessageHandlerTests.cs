@@ -224,7 +224,7 @@ public static class NUnitResultWriterMessageHandlerTests
 		var classStarting = TestData.TestClassStarting();
 		var methodStarting = TestData.TestMethodStarting();
 		var caseStarting = TestData.TestCaseStarting();
-		var testStarting = TestData.TestStarting(traits: TestData.EmptyTraits, testDisplayName: "Test\rDisplay\nName\0");
+		var testStarting = TestData.TestStarting(traits: TestData.EmptyTraits, testDisplayName: "Test\rDisplay\nName\0\"hello\" C:\\temp");
 		var testPassed = TestData.TestPassed(executionTime: 123.4567809m, output: "");
 		var testFinished = TestData.TestFinished();
 		var caseFinished = TestData.TestCaseFinished(testsFailed: 0, testsNotRun: 0, testsSkipped: 0, testsTotal: 1);
@@ -258,7 +258,7 @@ public static class NUnitResultWriterMessageHandlerTests
 		var testCaseElement = Assert.Single(testFixtureElement.Elements("test-case"));
 		Assert.Equal("1-1002", testCaseElement.Attribute("id")?.Value);
 		Assert.Equal("test-method", testCaseElement.Attribute("name")?.Value);
-		Assert.Equal("Test\\rDisplay\\nName\\0", testCaseElement.Attribute("fullname")?.Value);
+		Assert.Equal("Test\\rDisplay\\nName\\0\"hello\" C:\\temp", testCaseElement.Attribute("fullname")?.Value);
 		Assert.Equal("test-method", testCaseElement.Attribute("methodname")?.Value);
 		Assert.Equal("test-class-name", testCaseElement.Attribute("classname")?.Value);
 		Assert.Equal("Runnable", testCaseElement.Attribute("runstate")?.Value);

@@ -158,7 +158,7 @@ public static class XmlV2ResultWriterMessageHandlerTests
 		var classStarting = TestData.TestClassStarting(testClassName: typeof(ClassUnderTest).FullName!);
 		var methodStarting = TestData.TestMethodStarting(methodName: nameof(ClassUnderTest.TestMethod));
 		var caseStarting = TestData.TestCaseStarting(traits: TestData.EmptyTraits);
-		var testStarting = TestData.TestStarting(testDisplayName: "Test Display Name");
+		var testStarting = TestData.TestStarting(testDisplayName: "Test Display Name \"hello\" C:\\temp");
 		var testPassed = TestData.TestPassed(executionTime: 123.4567809m, output: "test\0output", warnings: ["warning 1", "warning \x01 2"]);
 		await using var handler = TestableXmlV2ResultWriterMessageHandler.Create();
 
@@ -173,7 +173,7 @@ public static class XmlV2ResultWriterMessageHandlerTests
 
 		var assemblyElement = await handler.AssemblyElement();
 		var testElement = Assert.Single(assemblyElement.Elements("collection").Single().Elements("test"));
-		Assert.Equal("Test Display Name", testElement.Attribute("name")?.Value);
+		Assert.Equal("Test Display Name \"hello\" C:\\temp", testElement.Attribute("name")?.Value);
 		Assert.Equal(typeof(ClassUnderTest).FullName, testElement.Attribute("type")?.Value);
 		Assert.Equal("TestMethod", testElement.Attribute("method")?.Value);
 		Assert.Equal("Pass", testElement.Attribute("result")?.Value);

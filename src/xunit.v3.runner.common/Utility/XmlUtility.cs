@@ -43,10 +43,6 @@ internal static class XmlUtility
 					'\v' => "\\v",
 					_ => string.Format(CultureInfo.InvariantCulture, @"\x{0:x2}", +ch),
 				});
-			else if (ch == '"')
-				escapedValue.Append("\\\"");
-			else if (ch == '\\')
-				escapedValue.Append("\\\\");
 			else if (char.IsSurrogatePair(value, idx)) // Takes care of the case when idx + 1 == value.Length
 			{
 				escapedValue.Append(ch); // Append valid surrogate chars like normal
