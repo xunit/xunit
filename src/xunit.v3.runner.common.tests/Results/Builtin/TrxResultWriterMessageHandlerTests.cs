@@ -119,7 +119,7 @@ public static class TrxResultWriterMessageHandlerTests
 		var classStarting = TestData.TestClassStarting(testClassName: typeof(ClassUnderTest).FullName!);
 		var methodStarting = TestData.TestMethodStarting(methodName: nameof(ClassUnderTest.TestMethod));
 		var caseStarting = TestData.TestCaseStarting(traits: TestData.EmptyTraits);
-		var testStarting = TestData.TestStarting(testUniqueID: "test-id", testDisplayName: "Test\rDisplay\nName\0");
+		var testStarting = TestData.TestStarting(testUniqueID: "test-id", testDisplayName: "Test\rDisplay\nName\0\"hello\" C:\\temp");
 		var testPassed = TestData.TestPassed(executionTime: 123.4567809m, output: "\x1b[4mUnderline\x1b[0m\0");
 		await using var handler = TestableTrxResultWriterMessageHandler.Create();
 
@@ -134,9 +134,9 @@ public static class TrxResultWriterMessageHandlerTests
 
 		var testRunElement = await handler.TestRunElement();
 		VerifyResultSummary(testRunElement, "Completed", passed: 1);
-		var testID = VerifyTestDefinition(testRunElement, expectedDisplayName: "Test\\rDisplay\\nName\\0");
+		var testID = VerifyTestDefinition(testRunElement, expectedDisplayName: "Test\\rDisplay\\nName\\0\"hello\" C:\\temp");
 		VerifyTestEntry(testRunElement, testID);
-		VerifyResult(testRunElement, testID, "Passed", expectedDisplayName: "Test\\rDisplay\\nName\\0", expectedOutput: ["Underline\\0"]);
+		VerifyResult(testRunElement, testID, "Passed", expectedDisplayName: "Test\\rDisplay\\nName\\0\"hello\" C:\\temp", expectedOutput: ["Underline\\0"]);
 	}
 
 	[CulturedFact(["en-US", "fr-FR"])]

@@ -21,8 +21,7 @@ internal static class XmlUtility
 
 	public static string Escape(
 		string? value,
-		bool escapeNewlines = true,
-		bool escapeQuotesAndBackslashes = false)
+		bool escapeNewlines = true)
 	{
 		if (value == null)
 			return string.Empty;
@@ -44,10 +43,6 @@ internal static class XmlUtility
 					'\v' => "\\v",
 					_ => string.Format(CultureInfo.InvariantCulture, @"\x{0:x2}", +ch),
 				});
-			else if (escapeQuotesAndBackslashes && ch == '"')
-				escapedValue.Append("\\\"");
-			else if (escapeQuotesAndBackslashes && ch == '\\')
-				escapedValue.Append("\\\\");
 			else if (char.IsSurrogatePair(value, idx)) // Takes care of the case when idx + 1 == value.Length
 			{
 				escapedValue.Append(ch); // Append valid surrogate chars like normal
