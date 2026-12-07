@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 
 namespace Xunit.v3;
 
@@ -159,6 +160,7 @@ public sealed class LocalTestProcess : ITestProcess, ITestProcessWithExitCode
 		{
 			RedirectStandardInput = true,
 			RedirectStandardOutput = true,
+			StandardOutputEncoding = Encoding.UTF8,
 			UseShellExecute = false,
 		};
 
