@@ -232,7 +232,7 @@ public static partial class XunitRunnerHelper
 		foreach (var testCase in testCases)
 		{
 			result.Total++;
-			result.Failed++;
+			result.Skipped++;
 
 			SkipTestCase(
 				messageBus, cancellationTokenSource, testCase, -result.Total, skipReason,

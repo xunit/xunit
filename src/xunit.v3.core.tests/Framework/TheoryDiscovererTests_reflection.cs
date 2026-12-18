@@ -94,6 +94,13 @@ public class TheoryDiscovererTests : AcceptanceTestV3
 
 		var skipped = Assert.Single(messages.OfType<ITestSkipped>());
 		Assert.Equal($"No data found for {typeof(EmptyTheoryDataClass_Skip).FullName}.{nameof(EmptyTheoryDataClass_Skip.TheoryMethod)}", skipped.Reason);
+
+		// Ensure the skip is counted as a skip https://github.com/xunit/xunit/issues/3686
+		var assemblyFinished = Assert.Single(messages.OfType<ITestAssemblyFinished>());
+		Assert.Equal(1, assemblyFinished.TestsTotal);
+		Assert.Equal(0, assemblyFinished.TestsFailed);
+		Assert.Equal(1, assemblyFinished.TestsSkipped);
+		Assert.Equal(0, assemblyFinished.TestsNotRun);
 	}
 
 	class EmptyTheoryDataClass_Skip
