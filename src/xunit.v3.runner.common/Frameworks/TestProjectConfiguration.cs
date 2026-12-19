@@ -72,9 +72,13 @@ public class TestProjectConfiguration
 	/// <summary>
 	/// Gets the time (in milliseconds) that the crash detection sink will wait after process termination
 	/// for timely message dispatch, to determine if the process exited cleanly or crashed. If the value
-	/// isn't set, returns the default value (60 seconds).
+	/// isn't set, returns the default value (by environment variable <c>XUNIT_CRASH_DETECTION_SINK_TIMEOUT_MS</c>,
+	/// and if that's not set, 60 seconds).
 	/// </summary>
-	public int CrashDetectionSinkTimeoutOrDefault => CrashDetectionSinkTimeout ?? 60_000;
+	public int CrashDetectionSinkTimeoutOrDefault =>
+		CrashDetectionSinkTimeout
+			?? ParseIntEnv(EnvironmentVariables.CrashDetectionSinkTimeoutMilliseconds)
+				?? 60_000;
 
 	/// <summary>
 	/// Gets or sets a flag which indicates whether the runner should attempt to attach the debugger
@@ -199,4 +203,12 @@ public class TestProjectConfiguration
 	/// before performing any actions. If the flag is not set, returns the default value (<see langword="false"/>).
 	/// </summary>
 	public bool WaitForDebuggerOrDefault => WaitForDebugger ?? false;
+
+	static int? ParseIntEnv(string envName)
+	{
+		if (Environment.GetEnvironmentVariable(envName) is { } envText && int.TryParse(envText, out var result))
+			return result;
+
+		return null;
+	}
 }
