@@ -57,8 +57,10 @@ public static class MediaTypeUtility
 		["text/javascript"] = ".js",
 		["application/json"] = ".json",
 		["application/ld+json"] = ".jsonld",
+		["text/markdown"] = ".md",
 		["audio/midi"] = ".mid",
 		["audio/x-midi"] = ".mid",
+		["audio/mp4"] = ".m4a",
 		["audio/mpeg"] = ".mp3",
 		["video/mp4"] = ".mp4",
 		["video/mpeg"] = ".mpeg",
@@ -85,9 +87,12 @@ public static class MediaTypeUtility
 		["font/ttf"] = ".ttf",
 		["text/plain"] = ".txt",
 		["application/vnd.visio"] = ".vsd",
+		["application/wasm"] = ".wasm",
 		["audio/wav"] = ".wav",
 		["audio/webm"] = ".weba",
-		["video/webm"] = ".webv",
+		["video/webm"] = ".webm",
+		["application/manifest+json"] = ".webmanifest",
+		["image/webp"] = ".webp",
 		["font/woff"] = ".woff",
 		["font/woff2"] = ".woff2",
 		["application/xhtml+xml"] = ".xhtml",
@@ -113,7 +118,7 @@ public static class MediaTypeUtility
 	/// The media type list is pre-populated with media types from <see href="https://developer.mozilla.org/en-US/docs/Web/HTTP/MIME_types/Common_types"/>.
 	/// On Windows, an unknown media type will attempt to find the file extension in the system registry, under
 	/// <c>HKEY_CLASSES_ROOT\MIME\Database\Content Type</c>; on non-Windows OSes, there is no fallback.
-	/// The pre-populated cache was last populated on 2025 February 5.
+	/// The pre-populated cache was last populated on 2026 December 22.
 	/// </remarks>
 	public static string GetFileExtension(string mediaType)
 	{
