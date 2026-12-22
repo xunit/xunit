@@ -22,7 +22,7 @@
     <!--<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>-->
     <ImplicitUsings Condition=" '$(ImplicitUsings)' == '' ">enable</ImplicitUsings>
     <IsAotCompatible Condition=" $(_XunitIsAotProject) AND '$(IsAotCompatible)' == '' ">true</IsAotCompatible>
-    <LangVersion>14.0</LangVersion>
+    <LangVersion>15.0</LangVersion>
     <MSBuildCopyContentTransitively>false</MSBuildCopyContentTransitively>
     <PackageId>$(MSBuildProjectName)</PackageId>
     <PlatformTarget>AnyCPU</PlatformTarget>
