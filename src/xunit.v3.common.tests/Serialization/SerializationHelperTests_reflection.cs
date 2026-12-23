@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Text;
 using Xunit;
 using Xunit.Sdk;
@@ -61,8 +62,13 @@ public class SerializationHelperTests
 		// Types are serialized as their type name
 		{ typeof(string), "-4:System.String" },
 
-		// Enums, tuples, IXunitSerializable types, and types supported by IXunitSerializer contain embedded type information in addition to a type index
+		// IXunitSerializable
 		{ new MySerializable(1, "2", 3.4m), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(MySerializable)))}:{ToBase64($"p1:6:1\np2:0:{ToBase64("2")}\np3:12:3.4")}" },
+
+		// IXunitSerializer (takes precedence over IXunitSerializable)
+		{ new MyCustomType { Age = 42, Name = "Someone" }, $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(MyCustomType)))}:{ToBase64("42:Someone")}" },
+
+		// Enums
 		{ MyEnum.MyValue, $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(MyEnum)))}:{ToBase64("123")}" },
 		{ (MyEnum)int.MinValue, $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(MyEnum)))}:{ToBase64("-2147483648")}" },
 		{ (MyEnum)int.MaxValue, $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(MyEnum)))}:{ToBase64("2147483647")}" },
@@ -71,12 +77,11 @@ public class SerializationHelperTests
 #if NETFRAMEWORK
 		{ PerformanceCounterType.AverageCount64, $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(PerformanceCounterType)))}:{ToBase64(((int)PerformanceCounterType.AverageCount64).ToString())}" },
 #endif
+
+		// Tuples (tuples > 8 items in length are chained, https://github.com/xunit/xunit/issues/3401)
 		{ (Greeting: "Hello world", Value: 42), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof((string Greeting, int Value))))}:{ToBase64($"0:{ToBase64("Hello world")}\n6:42")}" },
 		{ Tuple.Create(default(string), 2112), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(Tuple<string, int>)))}:{ToBase64($"-1\n6:2112")}" },
 		{ ValueTuple.Create(default(object), 2600), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(ValueTuple<object, int>)))}:{ToBase64($"-1\n6:2600")}" },
-		{ new MyCustomType { Age = 42, Name = "Someone" }, $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(MyCustomType)))}:{ToBase64("42:Someone")}" },
-
-		// Tuples > 8 items in length are chained (https://github.com/xunit/xunit/issues/3401)
 		{ (15, 16, 17), $"-3:{
 			ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof((int, int, int))))}:{ToBase64("6:15\n6:16\n6:17")
 		}" },
@@ -98,6 +103,18 @@ public class SerializationHelperTests
 		{ new FormattableAndParsableStringWrapper("Hello world"), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(FormattableAndParsableStringWrapper)))}:{ToBase64("Hello world")}" },
 		{ new FormattableAndParsableViaWrapperInterface("Hello world"), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(FormattableAndParsableViaWrapperInterface)))}:{ToBase64("Hello world")}" },
 #endif
+
+		// Standard union
+		{ new MixedSerializableUnion(), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(MixedSerializableUnion)))}:{ToBase64("-1")}" },
+		{ new MixedSerializableUnion("Hello"), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(MixedSerializableUnion)))}:{ToBase64($"0:{ToBase64("Hello")}")}" },
+		{ new MixedSerializableUnion(42), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(MixedSerializableUnion)))}:{ToBase64("6:42")}" },
+
+		// Custom union
+		{ new IntOrBoolUnion(42), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(IntOrBoolUnion)))}:{ToBase64("6:42")}" },
+		{ new IntOrBoolUnion(true), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(IntOrBoolUnion)))}:{ToBase64("13:True")}" },
+		{ new IntOrBoolUnion(default(int?)), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(IntOrBoolUnion)))}:{ToBase64("-1")}" },
+		{ new IntOrBoolUnion(default(bool?)), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(IntOrBoolUnion)))}:{ToBase64("-1")}" },
+		{ new ClassUnion(42), $"-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(ClassUnion)))}:{ToBase64("6:42")}" },
 
 		// Trait dictionaries are serialized as a keys list and values arrays
 		{
@@ -122,7 +139,7 @@ public class SerializationHelperTests
 		{ new[] { new MyCustomType { Age = 42, Name = "Someone" } }, $"[]:{ToBase64($"t:-4:{SerializationHelper.TypeToSerializedTypeName(typeof(MyCustomType))}\nr:6:1\ntl:6:1\nl0:6:1\nlb0:6:0\ni0:-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(MyCustomType)))}:{ToBase64("42:Someone")}")}" },
 
 		// Object arrays are allowed to hold any serializable data
-		{ new object?[] { 1, "2", 3.4m, null }, $"[]:{ToBase64($"t:-4:System.Object\nr:6:1\ntl:6:4\nl0:6:4\nlb0:6:0\ni0:6:1\ni1:0:{ToBase64("2")}\ni2:12:3.4\ni3:-1")}" },
+		{ new object?[] { 1, "2", 3.4m, null, new MixedSerializableUnion(42) }, $"[]:{ToBase64($"t:-4:System.Object\nr:6:1\ntl:6:5\nl0:6:5\nlb0:6:0\ni0:6:1\ni1:0:{ToBase64("2")}\ni2:12:3.4\ni3:-1\ni4:-3:{ToBase64(SerializationHelper.TypeToSerializedTypeName(typeof(MixedSerializableUnion)))}:{ToBase64("6:42")}")}" },
 	};
 
 	public static TheoryData<Type, string> NullSuccessData = new()
@@ -134,6 +151,7 @@ public class SerializationHelperTests
 		{ typeof(ValueTuple<string, int>?), "-3" },
 		{ typeof(MySerializable), "-3" },
 		{ typeof(MyEnum?), "-3" },
+		{ typeof(MixedSerializableUnion?), "-3" },
 		{ typeof(Dictionary<string, HashSet<string>>), "-2" },
 		{ typeof(object), "-1" },
 		{ typeof(string), "0" },
@@ -390,6 +408,33 @@ public class SerializationHelperTests
 		}
 
 #endif  // NET8_0_OR_GREATER
+
+		[Fact]
+		public static void NullUnionValue_WithoutConstructor()
+		{
+			var union = ClassUnion.Empty();
+			var serialized = TestableSerializationHelper.Instance.Serialize(union);
+
+			var ex = Record.Exception(() => TestableSerializationHelper.Instance.Deserialize(serialized));
+
+			Assert.NotNull(ex);
+			Assert.IsType<ArgumentException>(ex);
+			Assert.StartsWith("Union type 'SerializationHelperTests+ClassUnion' must have a public parameterless constructor to deserialize a null union value", ex.Message);
+		}
+
+		[Fact]
+		public static void NonNullUnionValue_WithoutConstructor()
+		{
+			var union = ClassUnion.Empty();
+			union.Value = "Hello";
+			var serialized = TestableSerializationHelper.Instance.Serialize(union);
+
+			var ex = Record.Exception(() => TestableSerializationHelper.Instance.Deserialize(serialized));
+
+			Assert.NotNull(ex);
+			Assert.IsType<ArgumentException>(ex);
+			Assert.StartsWith("Union type 'SerializationHelperTests+ClassUnion' must have a public single-parameter constructor which accepts union value type 'string'", ex.Message);
+		}
 	}
 
 	public static class IsSerializable
@@ -438,6 +483,7 @@ public class SerializationHelperTests
 			typeof(Tuple<string, int>),
 			typeof(ValueTuple<string, int>),
 			typeof(MyCustomType),
+			typeof(MixedSerializableUnion),
 		];
 
 		[CulturedTheory(["en-US", "fo-FO"])]
@@ -494,6 +540,30 @@ public class SerializationHelperTests
 
 			Assert.False(TestableSerializationHelper.Instance.IsSerializable(value, type));
 		}
+
+		[Fact]
+		public static void NonUnionType()
+		{
+			var serializer = TestableSerializationHelper.Instance.FindXunitSerializer(typeof(MixedSerializableUnion));
+			Assert.NotNull(serializer);
+
+			var result = serializer.IsSerializable(typeof(string), null, out var failureReason);
+			Assert.False(result);
+			Assert.Equal("Type 'string' does not implement union interface 'System.Runtime.CompilerServices.IUnion'", failureReason);
+		}
+
+		[Fact]
+		public static void NonSerializableUnionValue()
+		{
+			var union = new MixedSerializableUnion(new Unserializable());
+			var serializer = TestableSerializationHelper.Instance.FindXunitSerializer(typeof(MixedSerializableUnion));
+			Assert.NotNull(serializer);
+
+			var result = serializer.IsSerializable(typeof(MixedSerializableUnion), union, out var failureReason);
+
+			Assert.False(result);
+			Assert.Equal("Union type 'SerializationHelperTests+MixedSerializableUnion' contains value type 'SerializationHelperTests+Unserializable' which is not serializable", failureReason);
+		}
 	}
 
 	public static class Serialize
@@ -527,7 +597,7 @@ public class SerializationHelperTests
 		{
 			var result = TestableSerializationHelper.Instance.Serialize(value);
 
-			Assert.Equal<object>(expectedSerialization, result);
+			Assert.Equal(expectedSerialization, result);
 		}
 
 #pragma warning disable xUnit1047
@@ -562,6 +632,9 @@ public class SerializationHelperTests
 			// Values in tuples must be serializable
 			yield return new(Tuple.Create(new object()), typeof(Tuple<object>), "Exception serializing tuple value of type 'Tuple<object>': Cannot serialize a non-null value of type 'System.Object'");
 			yield return new(ValueTuple.Create(new Exception()), typeof(ValueTuple<Exception>), "Exception serializing tuple value of type 'ValueTuple<Exception>': Cannot serialize a value of type 'System.Exception': unsupported type for serialization");
+
+			// Values in union must be serializable
+			yield return new(new MixedSerializableUnion(new Unserializable()), typeof(MixedSerializableUnion), "Union type 'SerializationHelperTests+MixedSerializableUnion' contains value type 'SerializationHelperTests+Unserializable' which is not serializable");
 		}
 
 #pragma warning restore xUnit1047
@@ -980,6 +1053,61 @@ public class SerializationHelperTests
 	}
 
 #endif  // NET8_0_OR_GREATER
+
+	readonly union MixedSerializableUnion(string, int, Unserializable);
+
+	// Sample custom union from https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/union#non-boxing-access-pattern
+	// In reality, we always use .Value and ignore .HasValue/.TryGetValue, so we throw in .TryGetValue to illustrate this.
+	public readonly struct IntOrBoolUnion : IUnion
+	{
+		readonly int intValue;
+		readonly bool boolValue;
+		readonly byte tag; // 0 = none, 1 = int, 2 = bool
+
+		public IntOrBoolUnion(int? value)
+		{
+			if (value.HasValue)
+			{
+				intValue = value.Value;
+				tag = 1;
+			}
+		}
+
+		public IntOrBoolUnion(bool? value)
+		{
+			if (value.HasValue)
+			{
+				boolValue = value.Value;
+				tag = 2;
+			}
+		}
+
+		public object? Value => tag switch
+		{
+			1 => intValue,
+			2 => boolValue,
+			_ => null
+		};
+
+		public bool HasValue => tag != 0;
+
+		public bool TryGetValue(out int value) => throw new NotSupportedException("This should not be called");
+		public bool TryGetValue(out bool value) => throw new NotSupportedException("This should not be called");
+	}
+
+	public class ClassUnion : IUnion
+	{
+		ClassUnion() { }
+
+		public ClassUnion(int value)
+		{
+			Value = value;
+		}
+
+		public static ClassUnion Empty() => new();
+
+		public object? Value { get; set; }
+	}
 
 	class TestableSerializationHelper : SerializationHelper
 	{

@@ -169,6 +169,8 @@ public class SerializationHelper
 			xunitSerializers.AddLast((typeof(IFormattable), new FormattableAndParsableSerializer()));
 		if (TupleSerializer.IsSupported)
 			xunitSerializers.AddLast((TupleSerializer.TupleType, new TupleSerializer()));
+		if (UnionSerializer.IsSupported)
+			xunitSerializers.AddLast((UnionSerializer.UnionType, new UnionSerializer()));
 	}
 
 	/// <summary>
