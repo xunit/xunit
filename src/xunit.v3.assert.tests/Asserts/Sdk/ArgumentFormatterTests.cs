@@ -214,16 +214,32 @@ public static class ArgumentFormatterTests
 		{
 			Assert.Equal(expected, ArgumentFormatter.Format(type));
 		}
+
+#if !XUNIT_AOT || NET11_0_OR_GREATER  // No support for IUnion in Native AOT until it's minimum .NET 11
+
+		public static IEnumerable<TheoryDataRow<MyUnion, string>> UnionData =
+		[
+			(new MyUnion(), "null"),
+			(new MyUnion("Hello world"), "string { \"Hello world\" }"),
+			(new MyUnion(NonFlagsEnum.Value0), "NonFlagsEnum { Value0 }"),
+		];
+
+		[Theory]
+		[MemberData(nameof(UnionData))]
+		public static void UnionValue(
+			MyUnion value,
+			string expected)
+		{
+			Assert.Equal(expected, ArgumentFormatter.Format(value));
+		}
+
+		public readonly union MyUnion(string, NonFlagsEnum);
+
+#endif  // !XUNIT_AOT || NET11_0_OR_GREATER
 	}
 
 	public static class Enums
 	{
-		public enum NonFlagsEnum
-		{
-			Value0 = 0,
-			Value1 = 1
-		}
-
 		[CulturedTheory(["en-US", "fr-FR"])]
 		[InlineData(0, "Value0")]
 		[InlineData(1, "Value1")]
@@ -233,14 +249,6 @@ public static class ArgumentFormatterTests
 			var actual = ArgumentFormatter.Format(enumValue);
 
 			Assert.Equal(expected, actual);
-		}
-
-		[Flags]
-		public enum FlagsEnum
-		{
-			Nothing = 0,
-			Value1 = 1,
-			Value2 = 2,
 		}
 
 		[CulturedTheory(["en-US", "fr-FR"])]
@@ -565,5 +573,19 @@ public static class ArgumentFormatterTests
 			var parameterTValue = genericTypeParameters.Last();
 			Assert.Equal("typeof(TValue)", ArgumentFormatter.Format(parameterTValue));
 		}
+	}
+
+	public enum NonFlagsEnum
+	{
+		Value0 = 0,
+		Value1 = 1
+	}
+
+	[Flags]
+	public enum FlagsEnum
+	{
+		Nothing = 0,
+		Value1 = 1,
+		Value2 = 2,
 	}
 }
